@@ -59,8 +59,8 @@ pelo resultado e pela ordem de quem compila/roda o jogo.
 ### Conta pequena
 
 Quando a conta principal do Claude esgota e o trocador de contas passa para a conta secundária
-(`TEAM_SMALL_ACCOUNT`, padrão `secundaria`), só **um opus** pode trabalhar nela. `spawn`/`ask` recusam qualquer outro agente Claude, e os agentes Claude que passarem disso
-são parados (fica o opus nomeado em `runs/keep_on_small.txt`, senão o opus mais antigo). Os
+(`TEAM_SMALL_ACCOUNT`, padrão `secundaria`), só **um opus** pode trabalhar nela. `spawn`/`ask` recusam qualquer outro agente Claude, e o `boss_watch.py` para na hora os
+agentes Claude que passarem disso (fica o opus nomeado em `runs/keep_on_small.txt`, senão o opus mais antigo). Os
 ajudantes grátis (Codex, opencode, Ollama, Gemini, Copilot) seguem normalmente. Código: `team/accounts.py`.
 
 `--tools read` deixa um agente Claude só com leitura + shell Python; o padrão `full` libera edição e shell.
@@ -111,6 +111,7 @@ a aba **Equipe** (lista dos agentes; toque para ver tarefa e relatório). `TEAM_
 
 ```
 team.py            CLI do chefe e dos agentes
+boss_watch.py      vigia sem modelo: uma linha para cada coisa que o chefe precisa ver (rode em segundo plano)
 team/store.py      banco (runs/team.db): agentes, mensagens
 team/backends.py   linha de comando de cada CLI, leitura do stream do Claude, detecção de esgotamento
 team/runner.py     vida de um agente (processo próprio, runs/team/<nome>/)
