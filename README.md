@@ -5,7 +5,7 @@ Nossas ferramentas de IA num lugar só.
 - [`team/`](team/): **team.py**, a equipe de agentes. Um agente chefe cria agentes (Claude, Codex, opencode, Ollama,
   Gemini, Copilot), manda tarefas, recebe relatórios e deixa os do mesmo assunto conversarem. Uma página local
   (o "escritório") mostra tudo lendo só um SQLite, sem gastar tokens.
-- [`skills/`](skills/): skills sem repositório próprio: `crash-out` (modo anti-alucinação) e `diagram-generator`. Copie a pasta para `~/.claude/skills`, `~/.codex/skills`
+- [`skills/`](skills/): skills sem repositório próprio (hoje: `diagram-generator`). Copie a pasta para `~/.claude/skills`, `~/.codex/skills`
   ou `~/.config/opencode/skills`.
 - [`INDICE.md`](INDICE.md): as skills e ferramentas de terceiros que usamos, com o link do GitHub de cada uma.
 

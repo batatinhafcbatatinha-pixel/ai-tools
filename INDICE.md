@@ -10,6 +10,7 @@ Só título e link: o código fica no repositório de cada autor. Nossas própri
 | benchmark-optimization-loop | https://github.com/affaan-m/ECC/tree/main/skills/benchmark-optimization-loop |
 | break-ai-fix-loops | https://github.com/twoicewoo/awesome-copilot |
 | console-* (11 skills: portar jogos de PS2 para PC) | https://github.com/Jakeschincariol/console-skill |
+| crash-out | https://github.com/Jakeschincariol/claude-illegal-codes/tree/main/crash-out |
 | claudeception | https://github.com/blader/Claudeception |
 | delegation | https://github.com/phuryn/product-engineering/tree/main/agent-teams/skills/delegation |
 | diagnosing-bugs | https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs |
@@ -43,8 +44,8 @@ Só título e link: o código fica no repositório de cada autor. Nossas própri
 | Windows-MCP (controle do Windows) | https://github.com/CursorTouch/Windows-MCP |
 | Open Computer Use | https://github.com/iFurySt/open-computer-use |
 | computer-use-mcp | https://github.com/domdomegg/computer-use-mcp |
-| RTK (menos tokens nos comandos) | https://github.com/rtk-ai/rtk |
-| context-mode (saída das ferramentas fora do contexto) | https://github.com/mksglu/context-mode |
+| RTK (menos tokens nos comandos) | https://github.com/rtk-ai/rtk (nosso fork: https://github.com/batatinhafcbatatinha-pixel/rtk) |
+| context-mode (saída das ferramentas fora do contexto) | https://github.com/mksglu/context-mode (nosso fork: https://github.com/batatinhafcbatatinha-pixel/context-mode) |
 | Ghidra | https://github.com/NationalSecurityAgency/ghidra |
 | GhydraMCP (Ghidra via MCP) | https://github.com/starsong-consulting/GhydraMCP |
 | IDA Pro MCP | https://github.com/mrexodia/ida-pro-mcp |
