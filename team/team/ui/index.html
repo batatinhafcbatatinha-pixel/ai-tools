@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritório dos Agentes</title>
+<style>
+:root { --ink: #2b2433; --soft: #6b6275; --line: #e6dccd; --shadow: rgba(60, 35, 20, .2); --accent: #e2664b;
+  --floor-a: #d9a877; --floor-b: #c8935f; --ui: 14px; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { height: 100dvh; }
+body { font: var(--ui)/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #2b2433; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 1em; padding: .55em 1.1em; background: #2b2433; color: #fdf3e3; flex: none; white-space: nowrap; overflow: hidden; }
+header h1 { font-size: 1.2em; margin: 0; }
+header .stat { background: rgba(255,255,255,.09); border-radius: 999px; padding: .25em .85em; font-size: .93em; }
+header .stat b { color: #ffd27a; }
+header .grow { flex: 1; }
+#legend { display: flex; gap: .7em; font-size: .86em; overflow: hidden; }
+#legend span { display: inline-flex; align-items: center; gap: .35em; }
+#legend i { width: .8em; height: .8em; border-radius: 50%; display: inline-block; }
+header .free { font-size: .86em; opacity: .75; }
+header button { border: 0; border-radius: 8px; background: rgba(255,255,255,.14); color: #fdf3e3; font: inherit; padding: .3em .8em; cursor: pointer; }
+#body { flex: 1; display: flex; min-height: 0; }
+
+/* ---------- the room: one fixed 1600x900 stage scaled to the screen, never scrolled ---------- */
+#room { flex: 1; position: relative; overflow: hidden; min-width: 0;
+  background: repeating-linear-gradient(90deg, var(--floor-a) 0, var(--floor-a) 98.4%, var(--floor-b) 98.4%, var(--floor-b) 100%); }
+#wallfill { position: absolute; left: 0; right: 0; top: 0; background: linear-gradient(#f6e7d3, #efd9c0); border-bottom: 10px solid #b98050; }
+#stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.window { position: absolute; top: 18px; width: 150px; height: 100px; border: 8px solid #fff7ea; border-radius: 10px; box-shadow: 0 4px 0 var(--shadow); overflow: hidden; background: #9fd3ff; }
+.window::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #fff7ea; z-index: 2; }
+.window::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 6px; margin-top: -3px; background: #fff7ea; z-index: 2; }
+.window .orb { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: #ffe27a; right: 20px; top: 12px; box-shadow: 0 0 22px #ffe27a; }
+.window .cloud { position: absolute; width: 60px; height: 18px; border-radius: 20px; background: rgba(255,255,255,.85); top: 52px; left: -70px; animation: drift 38s linear infinite; }
+.window .cloud.b { top: 22px; animation-duration: 55s; animation-delay: -20s; }
+@keyframes drift { to { left: 170px; } }
+.clock { position: absolute; top: 26px; left: 766px; width: 68px; height: 68px; border-radius: 50%; background: #fffaf3; border: 6px solid #5a4636; box-shadow: 0 4px 0 var(--shadow); }
+.clock i { position: absolute; left: 50%; bottom: 50%; width: 3px; margin-left: -1.5px; background: #2b2433; border-radius: 3px; transform-origin: 50% 100%; }
+.clock .h { height: 17px; } .clock .m { height: 25px; width: 2px; margin-left: -1px; }
+.board { position: absolute; top: 20px; left: 1010px; width: 250px; height: 100px; background: #2f5d50; border: 7px solid #8a623f; border-radius: 6px; color: #e9fff5;
+  font: 15px/1.45 "Segoe Print", "Comic Sans MS", cursive; padding: 6px 12px; box-shadow: 0 4px 0 var(--shadow); overflow: hidden; }
+.board b { color: #ffe27a; }
+.plant { position: absolute; width: 46px; height: 74px; }
+.plant::before { content: ""; position: absolute; bottom: 0; left: 8px; width: 30px; height: 26px; background: #c9704e; border-radius: 4px 4px 10px 10px; }
+.plant::after { content: ""; position: absolute; bottom: 22px; left: 3px; width: 40px; height: 50px; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite;
+  background: radial-gradient(ellipse 9px 22px at 50% 60%, #3f9d63 98%, transparent), radial-gradient(ellipse 8px 20px at 22% 70%, #57b877 98%, transparent), radial-gradient(ellipse 8px 20px at 78% 70%, #2f8552 98%, transparent); }
+@keyframes sway { 50% { transform: rotate(3deg); } }
+.zone { position: absolute; border-radius: 26px; border: 3px solid rgba(120,80,45,.22); box-shadow: 0 8px 0 var(--shadow); }
+.zone > b, .rug > b { position: absolute; top: -17px; left: 18px; font-size: 18px; padding: 3px 13px; border-radius: 999px; color: #fff; box-shadow: 0 3px 0 var(--shadow); white-space: nowrap; }
+.rug { position: absolute; border-radius: 24px; border: 3px dashed rgba(255,255,255,.75); box-shadow: 0 8px 0 var(--shadow); transition: left .5s, top .5s, width .5s, height .5s; }
+.rug > b { cursor: pointer; }
+#helpers { position: absolute; left: 8px; right: 8px; top: 30px; bottom: 8px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+#helpers .h { background: #fffaf3; border-radius: 12px; padding: 7px 9px; border-left: 6px solid var(--c, #999); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+#helpers .h b { display: flex; align-items: center; font-size: 15px; line-height: 1.2; }
+#helpers .h .when { font-size: 19px; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+#helpers .h.ok .when { color: #1f9d5c; } #helpers .h.out .when { color: #c0392b; } #helpers .h.weak .when { color: #b7791f; }
+#helpers .h small { display: block; font-size: 12.5px; line-height: 1.25; color: #6b5f57; }
+#helpers .none { color: #cfd4ff; font-size: 14px; padding: 6px; }
+.mat { position: absolute; left: 740px; top: 876px; width: 120px; height: 24px; border-radius: 8px 8px 0 0; background: #7a4a30; color: #f3d9b8; font-size: 12px; text-align: center; line-height: 24px; letter-spacing: 2px; }
+.furn { position: absolute; transition: left .5s, top .5s; }
+.furn svg { display: block; overflow: visible; filter: drop-shadow(0 5px 0 var(--shadow)); }
+.desk .glow { opacity: 0; } .desk.on .glow { opacity: 1; animation: glow 1.6s ease-in-out infinite; }
+.desk .hand { display: none; } .desk.sit .hand { display: block; }
+.desk.on .hand.l { animation: tap .32s ease-in-out infinite alternate; } .desk.on .hand.r { animation: tap .27s ease-in-out infinite alternate-reverse; }
+@keyframes tap { to { transform: translateY(-4px); } }
+@keyframes glow { 50% { opacity: .5; } }
+.blanket { display: none; }
+.blanket.on { display: block; animation: breath 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes breath { 50% { transform: scaleY(1.06); } }
+
+/* ---------- people ---------- */
+.agent { position: absolute; width: 0; height: 0; cursor: pointer; --c: #888; --c2: #555; --skin: #f6c9a4; }
+.agent .fig { position: absolute; left: -45px; top: -120px; width: 90px; height: 120px; transform-origin: 50% 100%; transition: transform .45s; }
+.agent svg { width: 90px; height: 120px; display: block; overflow: visible; }
+.skin { fill: var(--skin); } .main { fill: var(--c); } .dark { fill: var(--c2); }
+.eye { transform-origin: center; transform-box: fill-box; animation: blink 4.6s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.1); } }
+.head { transform-origin: 45px 58px; }
+.zz { opacity: 0; font: 700 14px sans-serif; fill: #6b72a8; } .mug, .crown, .spark { display: none; }
+.mouth-smile, .mouth-sad, .mouth-open { display: none; }
+.agent.walk .fig { animation: bob .34s ease-in-out infinite alternate; }
+.agent.walk .leg.l { animation: step .34s ease-in-out infinite alternate; } .agent.walk .leg.r { animation: step .34s ease-in-out infinite alternate-reverse; }
+.leg { transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes bob { to { transform: translateY(-4px); } }
+@keyframes step { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.agent.p-desk[data-status=working] .head { animation: nod 2.4s ease-in-out infinite; }
+@keyframes nod { 50% { transform: rotate(-3deg) translateY(1px); } }
+.agent.p-sofa .mug { display: block; animation: sip 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 100%; }
+.agent.p-sofa .leg { display: none; }
+@keyframes sip { 0%, 70%, 100% { transform: translate(0, 0); } 80%, 92% { transform: translate(-14px, -24px) rotate(-16deg); } }
+.steam { opacity: 0; animation: steam 2.4s ease-out infinite; transform-box: fill-box; } .steam.b { animation-delay: 1.1s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-10px); } }
+.agent.p-bed .fig { transform: rotate(-90deg); }
+.agent.p-bed .eye { animation: none; transform: scaleY(.12); }
+.agent.p-bed .zz { animation: zz 2.6s ease-in-out infinite; } .agent.p-bed .zz.b { animation-delay: .9s; }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(-14px, -10px); } }
+.agent[data-status=done] .mouth-flat, .agent[data-status=stopped] .mouth-flat { display: none; }
+.agent[data-status=done] .mouth-smile, .agent[data-status=stopped] .mouth-smile { display: block; }
+.agent[data-status=done] .spark { display: block; animation: twinkle 1.8s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.agent[data-status=error] .mouth-flat { display: none; } .agent[data-status=error] .mouth-sad { display: block; }
+.agent[data-status=error] .head { animation: shake .5s ease-in-out infinite; }
+@keyframes shake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+.agent.talk .mouth-flat, .agent.talk .mouth-smile { display: none; }
+.agent.talk .mouth-open { display: block; animation: yap .3s infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes yap { to { transform: scaleY(.45); } }
+.agent.boss .crown { display: block; }
+.agent.sel .fig { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px var(--accent)); }
+
+/* ---------- name tags and bubbles: one top layer, so furniture never hides them ---------- */
+.tag { position: absolute; width: 0; height: 0; z-index: 5000; pointer-events: none; --c: #888; }
+.tag .name { position: absolute; left: -75px; width: 150px; top: var(--ty, 4px); text-align: center; font-weight: 700; font-size: 17px; color: var(--ink);
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; line-height: 1.15; transform: translateX(var(--tx, 0)); transition: transform .45s, top .45s; }
+.tag .pill { display: inline-block; font-size: 13px; font-weight: 700; color: #fff; background: var(--c); border-radius: 999px; padding: 1px 8px; text-shadow: none; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
+.tag .act { display: block; font-size: 12.5px; font-weight: 400; color: #4a3f39; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag .badge { display: none; position: absolute; left: 14px; top: -128px; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 14px; line-height: 24px; text-align: center; box-shadow: 0 2px 0 var(--shadow); }
+.tag[data-status=done] .badge { display: block; background: #2bb673; } .tag[data-status=error] .badge { display: block; background: #e2483d; }
+.tag[data-status=stopped] .badge { display: block; background: #8a8394; } .tag[data-status=queued] .badge { display: block; background: #e0a526; }
+.tag.p-bed .badge { display: none; }
+.bubble { position: absolute; left: -85px; width: 170px; bottom: 126px; display: flex; justify-content: center; opacity: 0; transform: scale(.6); transform-origin: 50% 100%; transition: opacity .25s, transform .25s; }
+.bubble span { background: #fff; border: 2px solid var(--c); border-radius: 14px; padding: 4px 9px; font-size: 14.5px; line-height: 1.2; max-height: 58px; overflow: hidden; box-shadow: 0 3px 0 var(--shadow); }
+.tag.talk .bubble { opacity: 1; transform: scale(1); }
+.wake { position: absolute; left: -165px; width: 200px; top: -80px; text-align: center; display: none; }
+.wake span { background: #2e3566; color: #e8ebff; border-radius: 999px; padding: 3px 11px; font-size: 14.5px; border: 2px solid var(--c); font-weight: 700; box-shadow: 0 3px 0 var(--shadow); white-space: nowrap; }
+.wake.never span { background: #5b3a52; color: #ffdbe9; }
+.tag.p-bed .wake { display: block; } .tag.p-bed .name { display: none; }
+
+/* ---------- side panel ---------- */
+aside { width: 22em; max-width: 30vw; background: #fffaf3; border-left: 3px solid #1d1823; display: flex; flex-direction: column; min-height: 0; flex: none; }
+body.wide aside { display: none; }
+.tabs { display: flex; border-bottom: 2px solid var(--line); flex: none; }
+.tabs button { flex: 1; border: 0; background: none; padding: .7em; font: inherit; font-weight: 600; color: var(--soft); cursor: pointer; border-bottom: 3px solid transparent; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+#feed, #detail, #team { flex: 1; overflow-y: auto; padding: .7em .85em; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }
+.msg { margin: 0 0 .6em; padding: .5em .7em; border-radius: 12px; background: #fff; border-left: 5px solid #bbb; box-shadow: 0 2px 0 rgba(0,0,0,.05); }
+.msg .who { font-size: .86em; color: var(--soft); display: flex; gap: .4em; flex-wrap: wrap; }
+.msg .who b { color: var(--ink); }
+.msg .txt { white-space: pre-wrap; word-break: break-word; margin-top: 2px; }
+.msg.report { background: #f1fbf4; } .msg.task { background: #fff5e0; }
+.msg.report .txt, .msg.task .txt { max-height: 9em; overflow: auto; }
+#detail h3 { margin: 4px 0 2px; font-size: 1.15em; } #detail .k { color: var(--soft); font-size: .86em; margin-top: .8em; text-transform: uppercase; letter-spacing: .5px; }
+#detail pre { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .5em .7em; margin: 4px 0; font: .9em/1.45 Consolas, monospace; max-height: 16em; overflow: auto; }
+#detail .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+#detail .nums div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; }
+#detail .nums b { display: block; font-size: 1.08em; }
+#detail button { border: 0; border-radius: 9px; background: #e2483d; color: #fff; padding: .45em .9em; font: inherit; cursor: pointer; margin-top: 10px; }
+form { display: flex; gap: 6px; padding: .7em; border-top: 2px solid var(--line); background: #f7ecdc; flex: none; }
+form select { max-width: 8em; } form select, form input { font: inherit; border: 1px solid #d7c8b2; border-radius: 9px; padding: .45em .55em; background: #fff; min-width: 0; }
+form input { flex: 1; } form button { border: 0; border-radius: 9px; background: var(--accent); color: #fff; padding: 0 .9em; font: inherit; font-weight: 600; cursor: pointer; }
+@media (max-aspect-ratio: 1/1) { #body { flex-direction: column; } aside { width: auto; max-width: none; height: 40vh; border-left: 0; border-top: 3px solid #1d1823; } }
+.row { display: flex; align-items: center; gap: .6em; padding: .55em .7em; margin: 0 0 .5em; border-radius: 12px; background: #fff; border-left: 5px solid #bbb; box-shadow: 0 2px 0 rgba(0,0,0,.05); cursor: pointer; }
+.row .txt { flex: 1; min-width: 0; } .row b { display: block; } .row small { display: block; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row em { font-style: normal; font-size: .86em; white-space: nowrap; color: var(--soft); text-align: right; }
+.row.working { background: #fff9ec; } .row.exhausted, .row.error { background: #fdf0f2; }
+/* ---------- phone: the room on top at 16:9, the panel fills the rest ---------- */
+@media (max-width: 760px) {
+  header { flex-wrap: wrap; gap: .4em .5em; padding: .45em .6em; white-space: normal; }
+  header h1 { font-size: 1em; width: 100%; } header .stat { font-size: .82em; padding: .2em .6em; }
+  #legend, header .free, header .grow, #toggle { display: none; }
+  #body { flex-direction: column; }
+  #room { flex: none; height: 56.25vw; max-height: 34dvh; }
+  aside, body.wide aside { display: flex; flex: 1; width: auto; max-width: none; height: auto; border-left: 0; border-top: 3px solid #1d1823; }
+  .tabs button { padding: .8em .3em; }
+  form select, form input, form button { font-size: 16px; } form button { padding: .5em .8em; }
+  #detail pre { max-height: 22em; }
+}
+@media (prefers-reduced-motion: reduce) { .agent, .tag, .furn, .rug { transition: none !important; } * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏢 Escritório dos Agentes</h1>
+  <span class="stat">trabalhando <b id="s-work">0</b></span>
+  <span class="stat">prontos <b id="s-done">0</b></span>
+  <span class="stat">custo <b id="s-cost">$0.00</b></span>
+  <span class="stat">tokens <b id="s-tok">0</b></span>
+  <span class="grow"></span>
+  <span id="legend"></span>
+  <span class="free" title="Esta página só lê o banco local; nenhum modelo é chamado.">UI: 0 tokens</span>
+  <button id="toggle" title="Mostrar ou esconder o painel de conversas">Painel</button>
+</header>
+<div id="body">
+<main id="room">
+  <div id="wallfill"></div>
+  <div id="stage">
+    <div class="window" style="left:250px"><div class="orb"></div><div class="cloud"></div><div class="cloud b"></div></div>
+    <div class="window" style="left:450px"><div class="cloud b"></div><div class="cloud" style="animation-delay:-12s"></div></div>
+    <div class="clock"><i class="h"></i><i class="m"></i></div>
+    <div class="board"><b>Quadro</b><br><span id="board">nenhuma tarefa ainda</span></div>
+    <div class="plant" style="left:1300px;top:76px"></div><div class="plant" style="left:186px;top:76px"></div>
+    <div class="zone" id="z-dorm" style="left:14px;top:176px;width:196px;height:712px;background:#2e3566;border-color:#1f2449"><b style="background:#4b5bbd">⏳ Modelos gratuitos</b><div id="helpers"></div></div>
+    <div class="zone" id="z-meet" style="left:1196px;top:176px;width:392px;height:330px;background:rgba(226,240,255,.6)"><b style="background:#3b6fb5">🗣 Sala de reunião</b></div>
+    <div class="zone" id="z-cafe" style="left:1196px;top:540px;width:392px;height:348px;background:rgba(255,238,214,.7)"><b style="background:#b6603f">☕ Cantinho do café</b></div>
+    <div class="mat">ENTRADA</div>
+    <div id="things"></div>
+  </div>
+</main>
+<aside>
+  <div class="tabs"><button id="t-feed" class="on">Conversas</button><button id="t-team">Equipe</button><button id="t-detail">Agente</button></div>
+  <div id="feed"></div>
+  <div id="team" hidden></div>
+  <div id="detail" hidden></div>
+  <form id="send">
+    <select id="target" title="Para quem"></select>
+    <input id="text" placeholder="Mensagem do chefe…" autocomplete="off">
+    <button>Enviar</button>
+  </form>
+</aside>
+</div>
+<script>
+var COLORS = { haiku: "#22a565", sonnet: "#ef8a1f", opus: "#8b5cf6", fable: "#e84393", gemini: "#3b82f6", codex: "#475569",
+  copilot: "#0ea5b7", opencode: "#c79a08", mock: "#8d96a8", gemma: "#e0503f", nemotron: "#6aa516", qwen: "#7c5cff", lagent: "#b0763a",
+  llama: "#2f6fed", deepseek: "#4f6df5", glm: "#b4489b", kimi: "#16857a", grok: "#3d3d46", ornith: "#c2410c", hermes: "#0f766e", boss: "#d9a514" };
+var SKINS = ["#f6c9a4", "#eab08a", "#c98d67", "#a56e4b", "#ffd9b8", "#7d5238"];
+/* company marks, drawn here as simple 24x24 glyphs on a white tile (local page, identification only) */
+var BRAND = { haiku: "anthropic", sonnet: "anthropic", opus: "anthropic", fable: "anthropic", boss: "anthropic", codex: "openai",
+  gemini: "google", gemma: "google", copilot: "github", opencode: "opencode", nemotron: "nvidia", llama: "meta", grok: "xai",
+  qwen: "alibaba", deepseek: "deepseek", glm: "zhipu", kimi: "moonshot", lagent: "local", mock: "mock" };
+var BRAND_NAME = { anthropic: "Anthropic", openai: "OpenAI", google: "Google", github: "GitHub Copilot", opencode: "opencode", nvidia: "NVIDIA",
+  meta: "Meta", xai: "xAI", alibaba: "Alibaba", deepseek: "DeepSeek", zhipu: "Zhipu", moonshot: "Moonshot", local: "local", mock: "teste" };
+var MARKS = {
+  anthropic: '<g stroke="#d97757" stroke-width="2.7" stroke-linecap="round"><path d="M3 12h18M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M7.5 4.2l9 15.6M16.5 4.2l-9 15.6"/></g>',
+  openai: '<path d="M12 3.2l7.6 4.4v8.8L12 20.8l-7.6-4.4V7.600z" fill="none" stroke="#111" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 3.2v8.8l7.6 4.4M12 12l-7.6 4.4" fill="none" stroke="#111" stroke-width="1.6"/>',
+  google: '<path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2z" fill="#4285f4"/><path d="M12 2C12.8 8 16 11.2 22 12C16 12.800 12.800 16 12 22z" fill="#9b72cb" opacity=".75"/>',
+  github: '<rect x="2.500" y="8" width="8.500" height="9.500" rx="3.800" fill="#24292f"/><rect x="13" y="8" width="8.500" height="9.500" rx="3.800" fill="#24292f"/><rect x="10" y="10" width="4" height="3.500" fill="#24292f"/><rect x="5.600" y="11" width="2.200" height="4" rx="1.100" fill="#fff"/><rect x="16.200" y="11" width="2.200" height="4" rx="1.100" fill="#fff"/>',
+  opencode: '<rect x="5.500" y="4" width="13" height="16" fill="none" stroke="#111" stroke-width="2.800"/><rect x="9.500" y="11" width="5" height="6" fill="#111" opacity=".4"/>',
+  nvidia: '<path d="M3 12c3-5 7.500-6.500 12-5v2.200c-3.500-1-6.500 0-8.500 2.800 2 2.600 5 3.400 8.500 2.200V17c-4.500 1.500-9-.2-12-5z" fill="#76b900"/><path d="M15 5h6v14h-6z" fill="#76b900"/>',
+  meta: '<path d="M3 15c0-5 2.500-8 5-8 3 0 5 10 8 10 2.500 0 5-3 5-7 0-2-1-3-2.500-3-3 0-5 10-8 10C6.500 17 3 17 3 15z" fill="none" stroke="#0866ff" stroke-width="2.500"/>',
+  xai: '<path d="M5 4l14 16M19 4L5 20" stroke="#111" stroke-width="2.800" stroke-linecap="round"/>'
+};
+function logo(family, size) {
+  var b = BRAND[family] || family || "?", m = MARKS[b];
+  if (!m) m = '<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial, sans-serif" fill="' + color(family) + '">' + (BRAND_NAME[b] || b).charAt(0).toUpperCase() + '</text>';
+  return '<rect width="24" height="24" rx="6" fill="#fff"/>' + m;
+}
+function logoSvg(family, size) {
+  var b = BRAND[family] || family || "?";
+  return '<svg class="mark" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" style="vertical-align:-' + Math.round(size / 6) + 'px;margin-right:4px;flex:none"><title>' + (BRAND_NAME[b] || b) + '</title>' + logo(family) + '</svg>';
+}
+var RUGS = ["#e2664b", "#3b82f6", "#22a565", "#8b5cf6", "#e0a526", "#0ea5b7", "#e84393", "#6aa516"];
+var STATUS = { queued: "na fila", working: "trabalhando", done: "terminou", error: "falhou", stopped: "parado", exhausted: "esgotado" };
+var BADGE = { done: "✓", error: "!", stopped: "■", queued: "…" };
+function $(id) { return document.getElementById(id); }
+function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function color(f) { return COLORS[f] || "hsl(" + (hash(f) % 360) + ",55%,45%)"; }
+function mix(hex, k, to) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(to + (v - to) * k); }); return "rgb(" + c.join(",") + ")"; }
+function dark(f) { return COLORS[f] ? mix(COLORS[f], .62, 0) : "hsl(" + (hash(f) % 360) + ",55%,28%)"; }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+var selected = null, tab = "feed", last = null, lastFeedKey = "", stickBottom = true;
+var people = {}, furniture = {}, DOOR = { x: 800, y: 925 };
+
+var PERSON = '<svg viewBox="0 0 90 120" aria-hidden="true">' +
+  '<rect class="dark leg l" x="32" y="92" width="11" height="24" rx="5"/><rect class="dark leg r" x="47" y="92" width="11" height="24" rx="5"/>' +
+  '<rect class="main" x="23" y="58" width="44" height="42" rx="15"/>' +
+  '<circle class="skin" cx="22" cy="84" r="6"/><circle class="skin" cx="68" cy="84" r="6"/>' +
+  '<g class="mug"><path class="steam" d="M70 64 q3-3 0-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="steam b" d="M76 64 q3-3 0-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+  '<rect x="66" y="68" width="14" height="14" rx="3" fill="#fff"/><path d="M80 71 q6 3 0 8" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="68" y="70" width="10" height="3" rx="1" fill="#6b3f22"/><circle class="skin" cx="70" cy="84" r="6"/></g>' +
+  '<g class="head"><circle class="dark" cx="45" cy="36" r="25"/><circle class="skin" cx="45" cy="38" r="22"/>' +
+  '<path class="dark" d="M23 35 a22 22 0 0 1 44 0 q-9-11-22-9 q-13-2-22 9 z"/>' +
+  '<path d="M21 34 a24 24 0 0 1 48 0" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round"/>' +
+  '<rect class="main" x="16" y="31" width="9" height="17" rx="4.5"/><rect class="main" x="65" y="31" width="9" height="17" rx="4.5"/>' +
+  '<ellipse class="eye" cx="37" cy="40" rx="3" ry="4" fill="#2b2433"/><ellipse class="eye" cx="53" cy="40" rx="3" ry="4" fill="#2b2433"/>' +
+  '<circle cx="31" cy="47" r="3.6" fill="#ff8f8f" opacity=".45"/><circle cx="59" cy="47" r="3.6" fill="#ff8f8f" opacity=".45"/>' +
+  '<path class="mouth-flat" d="M40 50 h10" stroke="#2b2433" stroke-width="2.2" stroke-linecap="round"/>' +
+  '<path class="mouth-smile" d="M38 48 q7 8 14 0" stroke="#2b2433" stroke-width="2.2" fill="#fff" stroke-linecap="round"/>' +
+  '<path class="mouth-sad" d="M39 52 q6-6 12 0" stroke="#2b2433" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+  '<ellipse class="mouth-open" cx="45" cy="50" rx="4" ry="4" fill="#2b2433"/>' +
+  '<path class="crown" d="M28 14 l5-13 l6 9 l6-12 l6 12 l6-9 l5 13 z" fill="#ffd23f" stroke="#b9860b" stroke-width="2" stroke-linejoin="round"/></g>' +
+  '<text class="zz" x="8" y="14">z</text><text class="zz b" x="-4" y="4">Z</text>' +
+  '<path class="spark" d="M78 12 l2 6 l6 2 l-6 2 l-2 6 l-2-6 l-6-2 l6-2 z" fill="#ffd23f"/></svg>';
+var CHAIR = '<svg width="64" height="76" viewBox="0 0 64 76"><rect x="4" y="0" width="56" height="70" rx="14" fill="#5a4636"/></svg>';
+var DESK = '<svg width="130" height="78" viewBox="0 0 130 78">' +
+  '<rect x="40" y="0" width="50" height="32" rx="5" fill="#2b2433"/><rect x="43" y="3" width="44" height="26" rx="3" fill="#3b3346"/>' +
+  '<rect class="glow" x="43" y="3" width="44" height="26" rx="3" fill="var(--c, #9aa)"/><g class="logo" transform="translate(54.5 5.5) scale(.875)"></g>' +
+  '<rect x="0" y="30" width="130" height="12" rx="4" fill="#b98050"/><rect x="6" y="42" width="118" height="36" rx="3" fill="#a36c42"/>' +
+  '<rect x="12" y="48" width="48" height="16" rx="2" fill="#8f5c36"/><circle cx="36" cy="56" r="2.2" fill="#e5c79a"/>' +
+  '<circle class="hand l" cx="34" cy="29" r="6" fill="var(--skin, #f6c9a4)"/><circle class="hand r" cx="96" cy="29" r="6" fill="var(--skin, #f6c9a4)"/>' +
+  '<rect x="108" y="16" width="12" height="14" rx="2.5" fill="#fff"/><path d="M120 19 q5 3 0 8" fill="none" stroke="#fff" stroke-width="2.4"/>' +
+  '<rect x="8" y="22" width="18" height="9" rx="1.5" fill="#ffe27a"/></svg>';
+var BED = '<svg width="160" height="74" viewBox="0 0 160 74"><rect x="0" y="0" width="12" height="74" rx="4" fill="#7a4a30"/><rect x="148" y="26" width="12" height="48" rx="4" fill="#7a4a30"/>' +
+  '<rect x="8" y="36" width="146" height="26" rx="6" fill="#f3ead9"/><rect x="8" y="56" width="146" height="10" rx="3" fill="#8a5a30"/><rect x="14" y="22" width="44" height="20" rx="9" fill="#fff"/></svg>';
+var BLANKET = '<svg width="100" height="40" viewBox="0 0 100 40"><path d="M0 40 v-24 q0-14 14-14 h72 q14 0 14 14 v24 z" fill="var(--c, #9aa)"/><path d="M2 16 q0-12 12-12 h72 q12 0 12 12" fill="none" stroke="#fff" stroke-width="5" opacity=".55"/></svg>';
+var TABLE = '<svg width="320" height="116" viewBox="0 0 320 116"><ellipse cx="160" cy="62" rx="156" ry="50" fill="#8a5a30"/><ellipse cx="160" cy="54" rx="156" ry="50" fill="#c58d5a"/><ellipse cx="160" cy="50" rx="140" ry="38" fill="#d39c69"/>' +
+  '<rect x="120" y="38" width="28" height="18" rx="2" fill="#fff" transform="rotate(-8 134 47)"/><rect x="176" y="40" width="28" height="18" rx="2" fill="#fff8d6" transform="rotate(6 190 49)"/><circle cx="160" cy="62" r="7" fill="#fff"/></svg>';
+function sofaBack(n) { var w = n * 84 + 40; return '<svg width="' + w + '" height="100" viewBox="0 0 ' + w + ' 100"><rect x="0" y="0" width="' + w + '" height="86" rx="18" fill="#d9825f"/><rect x="0" y="0" width="' + w + '" height="26" rx="13" fill="#e59a78"/></svg>'; }
+function sofaFront(n) { var w = n * 84 + 40; return '<svg width="' + w + '" height="58" viewBox="0 0 ' + w + ' 58"><rect x="16" y="14" width="' + (w - 32) + '" height="32" rx="10" fill="#e59a78"/><rect x="0" y="0" width="26" height="50" rx="11" fill="#c46f4d"/><rect x="' + (w - 26) + '" y="0" width="26" height="50" rx="11" fill="#c46f4d"/><rect x="22" y="46" width="9" height="12" rx="2" fill="#7a4a30"/><rect x="' + (w - 31) + '" y="46" width="9" height="12" rx="2" fill="#7a4a30"/></svg>'; }
+
+/* a piece of furniture kept by key; moved, never rebuilt */
+function thing(key, cls, html, x, y, z) {
+  var f = furniture[key];
+  if (!f) { f = furniture[key] = el("div", "furn " + cls); f.innerHTML = html; f.dataset.html = html; $("things").appendChild(f); }
+  else if (f.dataset.html !== html) { f.innerHTML = html; f.dataset.html = html; }
+  f.style.left = x + "px"; f.style.top = y + "px"; f.style.zIndex = z; f.dataset.live = "1";
+  return f;
+}
+
+function layout(agents, talking) {
+  var spots = {}, i;
+  var tired = agents.filter(function (a) { return a.status === "exhausted"; });
+  var rest = agents.filter(function (a) { return a.status === "done" || a.status === "stopped" || a.status === "exhausted"; });
+  var meet = agents.filter(function (a) { return a.status === "working" && talking[a.name]; });
+  var cols = 1;  // the left column is the free-models panel
+  // desks: every agent keeps one, grouped on its topic's rug
+  var X0 = 40 + cols * 172 + 30, X1 = 1180, Y0 = 400, Y1 = 884, SW = 142, SH = 168;
+  var topics = [], byTopic = {};
+  agents.forEach(function (a) { var t = a.topic || "geral"; if (!byTopic[t]) { byTopic[t] = []; topics.push(t); } byTopic[t].push(a); });
+  var maxCols = Math.max(1, Math.floor((X1 - X0 - 28) / SW)), blocks = [], x = X0, y = 0, rowH = 0;
+  topics.forEach(function (t) {
+    var n = byTopic[t].length, c = Math.min(maxCols, Math.max(1, Math.ceil(Math.sqrt(n * 1.7)))), r = Math.ceil(n / c);
+    var w = c * SW + 28, h = r * SH + 30;
+    if (x > X0 && x + w > X1) { x = X0; y += rowH + 30; rowH = 0; }
+    blocks.push({ topic: t, x: x, y: y, w: w, h: h, cols: c }); x += w + 26; rowH = Math.max(rowH, h);
+  });
+  var need = y + rowH, squeeze = need > Y1 - Y0 ? (Y1 - Y0) / need : 1;
+  blocks.forEach(function (b) {
+    var top = Y0 + b.y * squeeze, rug = furniture["rug:" + b.topic];
+    if (!rug) { rug = furniture["rug:" + b.topic] = el("div", "rug"); var label = el("b", "", "# " + b.topic); label.addEventListener("click", function () { $("target").value = "#" + b.topic; $("text").focus(); }); rug.appendChild(label); $("things").appendChild(rug); }
+    var rc = RUGS[hash(b.topic) % RUGS.length];
+    rug.style.left = b.x + "px"; rug.style.top = top + "px"; rug.style.width = b.w + "px"; rug.style.height = (b.h * squeeze) + "px"; rug.style.background = mix(rc, .3, 255); rug.firstChild.style.background = rc; rug.style.zIndex = 1; rug.dataset.live = "1";
+    byTopic[b.topic].forEach(function (a, k) {
+      var dx = b.x + 14 + (k % b.cols) * SW + SW / 2, dy = Math.round(top + 30 + (Math.floor(k / b.cols) * SH + 128) * squeeze);
+      thing("chair:" + a.name, "chair", CHAIR, dx - 32, dy - 112, dy - 3);
+      var desk = thing("desk:" + a.name, "desk", DESK, dx - 65, dy - 78, dy);
+      var seated = !spots[a.name] && rest.indexOf(a) < 0 && meet.indexOf(a) < 0;
+      var here = seated && people[a.name] && people[a.name].arrived === "desk:" + a.name;
+      desk.classList.toggle("sit", !!here); desk.classList.toggle("on", !!here && a.status === "working");
+      if (desk.dataset.mark !== a.family) { desk.dataset.mark = a.family; var lg = desk.querySelector(".logo"); if (lg) lg.innerHTML = logo(a.family); }
+      desk.style.setProperty("--c", color(a.family)); desk.style.setProperty("--skin", SKINS[hash(a.name) % SKINS.length]);
+      if (seated) spots[a.name] = { x: dx, y: dy - 16, pose: "desk", key: "desk:" + a.name, z: dy - 2, tx: 0, ty: 20 };
+    });
+  });
+  // meeting table, top right
+  var mx = 1392, my = 372, seats = [[-105, -8, 0], [-35, -14, 0], [35, -14, 0], [105, -8, 0], [-176, 44, 1], [176, 44, 1], [-70, 110, 1], [0, 116, 1], [70, 110, 1], [-140, 96, 1], [140, 96, 1]];
+  thing("table", "table", TABLE, mx - 160, my - 54, my);
+  meet.forEach(function (a, k) { var s = seats[k % seats.length]; spots[a.name] = { x: mx + s[0], y: my + s[1], pose: "meet", key: "meet" + k, z: s[2] ? my + s[1] + 60 : my - 4, tx: 0, ty: 4 }; });
+  // coffee corner, bottom right: sofas of four
+  for (i = 0; i < Math.min(2, Math.max(1, Math.ceil(rest.length / 4))); i++) {
+    var sx = 1216, sy = 684 + i * 150;
+    thing("sofab" + i, "sofa", sofaBack(4), sx, sy - 100, sy - 60); thing("sofaf" + i, "sofa", sofaFront(4), sx, sy - 52, sy);
+  }
+  rest.forEach(function (a, k) { var sy2 = 684 + (Math.floor(k / 4) % 2) * 150; spots[a.name] = { x: 1216 + 20 + (k % 4) * 84 + 42, y: sy2 - 16, pose: "sofa", key: "sofa" + k, z: sy2 - 30, tx: 0, ty: 20 }; });
+  return spots;
+}
+
+function person(name, boss) {
+  var p = { name: name, el: el("div", "agent" + (boss ? " boss" : "")), tag: el("div", "tag"), x: DOOR.x, y: DOOR.y, target: null, arrived: null, timer: 0, walking: false, spot: null };
+  var fig = el("div", "fig"); fig.innerHTML = PERSON; p.el.appendChild(fig);
+  p.tag.innerHTML = '<div class="bubble"><span></span></div><div class="wake"><span></span></div><div class="badge"></div><div class="name"><span class="n"></span><br><span class="pill"></span><span class="act"></span></div>';
+  p.el.addEventListener("click", function () { selected = boss ? null : name; tab = selected ? "detail" : "feed"; if (selected) $("target").value = name; paint(); });
+  p.el.style.left = p.tag.style.left = p.x + "px"; p.el.style.top = p.tag.style.top = p.y + "px";
+  $("things").appendChild(p.el); $("things").appendChild(p.tag);
+  return p;
+}
+function place(p, spot, secs) {
+  var t = secs ? "left " + secs + "s linear, top " + secs + "s linear" : "left .5s, top .5s";
+  p.el.style.transition = p.tag.style.transition = t; p.el.style.zIndex = secs ? 4000 : spot.z;
+  p.x = spot.x; p.y = spot.y; p.el.style.left = p.tag.style.left = spot.x + "px"; p.el.style.top = p.tag.style.top = spot.y + "px";
+  p.tag.style.setProperty("--tx", spot.tx + "px"); p.tag.style.setProperty("--ty", spot.ty + "px");
+}
+/* walk to a new spot, then take its pose (sit, lie down...); the same spot only follows layout shifts */
+function send(p, spot) {
+  if (p.target === spot.key) { p.spot = spot; if (!p.walking && (spot.x !== p.x || spot.y !== p.y)) place(p, spot, 0); else if (!p.walking) p.el.style.zIndex = spot.z; return; }
+  p.target = spot.key; p.arrived = null; p.spot = spot; p.walking = true;
+  var dx = spot.x - p.x, dy = spot.y - p.y, secs = Math.max(.5, Math.min(3.2, Math.sqrt(dx * dx + dy * dy) / 330));
+  p.el.className = p.el.className.replace(/ ?p-\w+/g, "") + " walk"; p.tag.className = p.tag.className.replace(/ ?p-\w+/g, "");
+  p.el.offsetWidth;  // the start position counts before the move begins
+  place(p, spot, secs);
+  clearTimeout(p.timer);
+  p.timer = setTimeout(function () { p.walking = false; p.arrived = p.spot.key; p.el.classList.remove("walk"); p.el.classList.add("p-" + p.spot.pose); p.tag.classList.add("p-" + p.spot.pose); p.el.style.zIndex = p.spot.z; paint(); }, secs * 1000 + 40);
+}
+
+function dress(p, agent, bubble, now) {
+  var c = color(agent.family);
+  [p.el, p.tag].forEach(function (n) { n.style.setProperty("--c", c); n.style.setProperty("--c2", dark(agent.family)); n.dataset.status = agent.status; });
+  p.el.style.setProperty("--skin", SKINS[hash(agent.name) % SKINS.length]);
+  p.el.classList.toggle("sel", selected === agent.name);
+  if (agent.status !== "working") bubble = null;
+  p.el.classList.toggle("talk", !!bubble); p.tag.classList.toggle("talk", !!bubble);
+  if (bubble) p.tag.querySelector(".bubble span").textContent = bubble;
+  p.tag.querySelector(".n").textContent = agent.label || agent.name;
+  var pl = p.tag.querySelector(".pill"), pk = agent.family + "|" + agent.model; if (pl.dataset.key !== pk) { pl.dataset.key = pk; pl.textContent = agent.model; pl.insertAdjacentHTML("afterbegin", logoSvg(agent.family, 13)); }
+  p.tag.querySelector(".badge").textContent = BADGE[agent.status] || "";
+  var atDesk = !p.walking && p.spot && p.spot.pose === "desk";
+  p.tag.querySelector(".act").textContent = agent.status === "working" ? (atDesk ? (agent.activity || "") : "") : (STATUS[agent.status] || "");
+}
+
+function fmtTok(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n); }
+function fmtLeft(s) { s = Math.max(0, Math.round(s)); var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? d + "d " + h + "h" : h ? h + "h " + ("0" + m).slice(-2) + "min" : m + " min"; }
+function paintHelpers(list, agents, now) {
+  var box = $("helpers"), rows = (list || []).slice();
+  agents.forEach(function (a) { if (a.status === "exhausted") rows.push({ name: a.name + " (" + a.model + ")", family: a.family, state: "out", back: a.back, note: "agente esgotado" }); });
+  var key = JSON.stringify(rows.map(function (r) { return [r.name, r.state, r.back, r.note, r.back ? Math.floor((r.back - now) / 60) : 0]; }));
+  if (box.dataset.key === key) return;
+  box.dataset.key = key; clear(box);
+  if (!rows.length) { box.appendChild(el("div", "none", "sem dados: runs/helpers.json")); return; }
+  rows.forEach(function (r) {
+    var left = r.back ? r.back - now : null, st = r.state === "out" && left !== null && left <= 0 ? "ok" : r.state;
+    var h = el("div", "h " + st), b = el("b", "", r.name); h.style.setProperty("--c", color(r.family));
+    b.insertAdjacentHTML("afterbegin", logoSvg(r.family, 18)); h.appendChild(b);
+    h.appendChild(el("div", "when", st === "ok" ? (r.state === "out" ? "já pode voltar" : "disponível") : left !== null ? "volta em " + fmtLeft(left) : st === "weak" ? "instável" : "sem previsão"));
+    if (r.back && left > 0) h.appendChild(el("small", "", new Date(r.back * 1000).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })));
+    if (r.note) h.appendChild(el("small", "", r.note));
+    box.appendChild(h);
+  });
+}
+function fmtAge(s) { s = Math.max(0, Math.round(s)); return s < 60 ? s + "s" : s < 3600 ? Math.floor(s / 60) + "m" + ("0" + s % 60).slice(-2) + "s" : Math.floor(s / 3600) + "h" + ("0" + Math.floor(s % 3600 / 60)).slice(-2) + "m"; }
+function clock(ts) { return new Date(ts * 1000).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+
+function paint() {
+  if (!last) return;
+  var agents = last.agents, messages = last.messages, now = last.now, byName = {}, said = {}, talking = {}, key;
+  agents.forEach(function (a) { byName[a.name] = a; });
+  messages.forEach(function (m) {
+    if (m.kind !== "chat") return;
+    if (now - m.ts < 14) said[m.sender] = m.text;
+    if (now - m.ts < 20 && m.target !== "boss" && m.sender !== "boss") { talking[m.sender] = 1; if (m.target.charAt(0) !== "#") talking[m.target] = 1; }
+  });
+  var work = agents.filter(function (a) { return a.status === "working"; }).length;
+  $("s-work").textContent = work;
+  $("s-done").textContent = agents.filter(function (a) { return a.status === "done"; }).length;
+  $("s-cost").textContent = "$" + agents.reduce(function (s, a) { return s + (a.cost || 0); }, 0).toFixed(2);
+  $("s-tok").textContent = fmtTok(agents.reduce(function (s, a) { return s + (a.in_tok || 0) + (a.out_tok || 0); }, 0));
+  var families = [], legend = $("legend");
+  agents.forEach(function (a) { if (families.indexOf(a.family) < 0) families.push(a.family); });
+  if (legend.dataset.key !== families.join()) { legend.dataset.key = families.join(); clear(legend); families.forEach(function (f) { var s = el("span"), i = el("i"); i.style.background = color(f); s.appendChild(i); s.insertAdjacentHTML("beforeend", logoSvg(f, 15)); s.appendChild(document.createTextNode(f)); legend.appendChild(s); }); }
+
+  for (key in furniture) furniture[key].dataset.live = "";
+  var spots = layout(agents, talking);
+  paintHelpers(last.helpers, agents, now);
+  // the boss: a desk of its own under the clock
+  thing("chair:boss", "chair", CHAIR, 768, 198, 307);
+  var bd = thing("desk:boss", "desk", DESK, 735, 232, 310);
+  bd.classList.add("sit"); bd.classList.toggle("on", work > 0); bd.style.setProperty("--c", COLORS.boss); bd.style.setProperty("--skin", SKINS[0]);
+  for (key in furniture) if (!furniture[key].dataset.live) { furniture[key].parentNode.removeChild(furniture[key]); delete furniture[key]; }
+  if (!people.boss) { var b = people.boss = person("boss", true); b.target = b.arrived = "boss"; b.spot = { pose: "desk", key: "boss", x: 800, y: 294, z: 308, tx: 0, ty: 20 }; b.el.classList.add("p-desk"); place(b, b.spot, 0); }
+  dress(people.boss, { name: "boss", label: "Chefe", model: "você / Claude", family: "boss", status: "working", activity: agents.length ? "coordenando a equipe" : "esperando tarefas" }, said.boss, now);
+
+  agents.forEach(function (a) {
+    var p = people[a.name] || (people[a.name] = person(a.name));
+    if (spots[a.name]) send(p, spots[a.name]);
+    dress(p, a, said[a.name], now);
+  });
+  for (key in people) if (key !== "boss" && !byName[key]) { clearTimeout(people[key].timer); people[key].el.parentNode.removeChild(people[key].el); people[key].tag.parentNode.removeChild(people[key].tag); delete people[key]; }
+
+  var topics = [];
+  agents.forEach(function (a) { var t = a.topic || "geral"; if (topics.indexOf(t) < 0) topics.push(t); });
+  $("board").textContent = agents.length ? topics.length + " assunto(s) · " + work + " trabalhando · " + agents.filter(function (a) { return a.status === "exhausted"; }).length + " esgotado(s)" : "nenhuma tarefa ainda: python team.py spawn …";
+
+  var targets = ["boss"].concat(topics.map(function (t) { return "#" + t; })).concat(agents.map(function (a) { return a.name; })), select = $("target"), keep = select.value;
+  if (select.dataset.key !== targets.join("|")) { select.dataset.key = targets.join("|"); clear(select); targets.forEach(function (t) { select.appendChild(new Option(t === "boss" ? "Chefe (Claude)" : t, t)); }); if (targets.indexOf(keep) >= 0) select.value = keep; }
+
+  $("t-feed").classList.toggle("on", tab === "feed"); $("t-detail").classList.toggle("on", tab === "detail"); $("t-team").classList.toggle("on", tab === "team");
+  $("feed").hidden = tab !== "feed"; $("detail").hidden = tab !== "detail"; $("team").hidden = tab !== "team";
+  var team = $("team"), teamKey = JSON.stringify(agents.map(function (a) { return [a.name, a.status, a.activity, a.cost]; }));
+  if (team.dataset.key !== teamKey) {
+    team.dataset.key = teamKey; clear(team);
+    if (!agents.length) team.textContent = "Nenhum agente na sala.";
+    agents.slice().sort(function (a, b) { return (a.status === "working" ? 0 : 1) - (b.status === "working" ? 0 : 1) || (b.started || 0) - (a.started || 0); }).forEach(function (a) {
+      var row = el("div", "row " + a.status), txt = el("div", "txt"); row.style.borderLeftColor = color(a.family);
+      var nb = el("b", "", a.name + "  #" + a.topic); nb.insertAdjacentHTML("afterbegin", logoSvg(a.family, 17)); txt.appendChild(nb); txt.appendChild(el("small", "", a.model)); txt.appendChild(el("small", "", a.status === "working" ? (a.activity || "…") : (STATUS[a.status] || a.status)));
+      row.appendChild(txt); row.appendChild(el("em", "", (STATUS[a.status] || a.status) + (a.cost ? " · $" + a.cost.toFixed(2) : "")));
+      row.addEventListener("click", function () { selected = a.name; tab = "detail"; $("target").value = a.name; paint(); });
+      team.appendChild(row);
+    });
+  }
+  var feed = $("feed"), feedKey = messages.length + ":" + (messages.length ? messages[messages.length - 1].id : 0);
+  if (feedKey !== lastFeedKey) {
+    lastFeedKey = feedKey; clear(feed);
+    messages.forEach(function (m) {
+      var box = el("div", "msg " + m.kind), sender = byName[m.sender];
+      box.style.borderLeftColor = m.sender === "boss" ? COLORS.boss : sender ? color(sender.family) : "#bbb";
+      var who = el("div", "who"); who.appendChild(el("b", "", m.sender === "boss" ? "Chefe" : m.sender));
+      who.appendChild(document.createTextNode("→ " + (m.target === "boss" ? "Chefe" : m.target) + (m.kind === "report" ? " · relatório" : m.kind === "task" ? " · tarefa" : "")));
+      who.appendChild(document.createTextNode(clock(m.ts)));
+      box.appendChild(who); box.appendChild(el("div", "txt", m.text)); feed.appendChild(box);
+    });
+    if (stickBottom) feed.scrollTop = feed.scrollHeight;
+  }
+  var agent = selected && byName[selected], detail = $("detail");
+  if (!agent) { if (detail.dataset.key !== "none") { detail.dataset.key = "none"; detail.textContent = "Clique em um agente para ver a tarefa, o que ele está fazendo e o relatório."; } }
+  else {
+    var dkey = JSON.stringify([agent.name, agent.status, agent.activity, agent.cost, agent.out_tok, agent.report, agent.turns, agent.back]);
+    if (detail.dataset.key !== dkey) {
+      detail.dataset.key = dkey; clear(detail);
+      var add = function (tag, cls, text) { var e = el(tag, cls, text); detail.appendChild(e); return e; };
+      add("h3", "", agent.name);
+      var pill = add("span", "", agent.model); pill.insertAdjacentHTML("afterbegin", logoSvg(agent.family, 14)); pill.style.cssText = "display:inline-block;color:#fff;border-radius:999px;padding:1px 9px;font-size:.8em;font-weight:600;background:" + color(agent.family);
+      add("span", "", "  # " + agent.topic + " · " + (STATUS[agent.status] || agent.status));
+      var nums = add("div", "nums", "");
+      [["tempo", fmtAge((agent.ended || now) - agent.started)], ["custo", "$" + (agent.cost || 0).toFixed(3)], ["tokens entrada", fmtTok(agent.in_tok || 0)], ["tokens saída", fmtTok(agent.out_tok || 0)], ["turnos", agent.turns || 0], ["execuções", agent.runs || 0]].forEach(function (pair) {
+        var cell = el("div"); cell.appendChild(el("b", "", pair[1])); cell.appendChild(document.createTextNode(pair[0])); nums.appendChild(cell); });
+      if (agent.status === "exhausted") { add("div", "k", "esgotado"); add("pre", "", (agent.why || "limite atingido") + (agent.back ? "\nvolta: " + new Date(agent.back * 1000).toLocaleString("pt-BR") : "\nsem previsão de volta")); }
+      add("div", "k", "fazendo agora"); add("pre", "", agent.activity || "—");
+      add("div", "k", "tarefa"); add("pre", "", agent.task || "");
+      if (agent.report) { add("div", "k", "relatório"); add("pre", "", agent.report); }
+      add("div", "k", "pasta"); add("pre", "", agent.cwd || "");
+      if (agent.status === "working" || agent.status === "queued") add("button", "", "Parar este agente").addEventListener("click", function () { post("/api/stop", { name: agent.name }); });
+    }
+  }
+}
+
+function fit() {
+  document.documentElement.style.setProperty("--ui", Math.max(13, Math.min(28, Math.round(window.innerHeight / 56))) + "px");
+  var room = $("room"), w = room.clientWidth, h = room.clientHeight, s = Math.min(w / 1600, h / 900), ox = (w - 1600 * s) / 2, oy = (h - 900 * s) / 2;
+  $("stage").style.transform = "translate(" + ox + "px," + oy + "px) scale(" + s + ")";
+  $("wallfill").style.height = (oy + 150 * s) + "px";
+  room.style.backgroundSize = (120 * s) + "px 100%"; room.style.backgroundPosition = ox + "px 0";
+}
+function sky() {
+  var d = new Date(), h = d.getHours() + d.getMinutes() / 60, day = h >= 6.5 && h < 17.5, dusk = (h >= 17.5 && h < 19.5) || (h >= 5 && h < 6.5);
+  [].forEach.call(document.querySelectorAll(".window"), function (w) { w.style.background = day ? "linear-gradient(#8fcbff,#d5efff)" : dusk ? "linear-gradient(#f59e7a,#ffd9a8)" : "linear-gradient(#1c2447,#3a3f73)"; });
+  [].forEach.call(document.querySelectorAll(".orb"), function (o) { var c = day ? "#ffe27a" : dusk ? "#ffb347" : "#f4f1ff"; o.style.background = c; o.style.boxShadow = "0 0 22px " + c; });
+  document.querySelector(".clock .h").style.transform = "rotate(" + ((h % 12) * 30) + "deg)";
+  document.querySelector(".clock .m").style.transform = "rotate(" + (d.getMinutes() * 6) + "deg)";
+}
+var KEY = (location.search.match(/[?&]k=([\w-]+)/) || [])[1] || "", QS = KEY ? "?k=" + KEY : "";
+function post(url, body) { var r = new XMLHttpRequest(); r.open("POST", url + QS); r.onload = function () { tick(); }; r.send(JSON.stringify(body)); }
+var lastTick = 0, busy = false;
+function tick() {
+  if (busy || (document.hidden && Date.now() - lastTick < 15000)) return;  // a hidden tab still says "I am open", slowly
+  lastTick = Date.now(); busy = true;
+  var r = new XMLHttpRequest(); r.open("GET", "/api/state" + QS); r.timeout = 8000;
+  r.onload = function () { busy = false; try { last = JSON.parse(r.responseText); paint(); } catch (e) { console.error(e); } };
+  r.onerror = r.ontimeout = function () { busy = false; $("board").textContent = "servidor parado (python team.py ui)"; };
+  r.send();
+}
+$("feed").addEventListener("scroll", function () { var f = $("feed"); stickBottom = f.scrollHeight - f.scrollTop - f.clientHeight < 40; });
+$("t-feed").addEventListener("click", function () { tab = "feed"; paint(); });
+$("t-detail").addEventListener("click", function () { tab = "detail"; paint(); });
+$("t-team").addEventListener("click", function () { tab = "team"; paint(); });
+$("toggle").addEventListener("click", function () { document.body.classList.toggle("wide"); try { localStorage.setItem("wide", document.body.classList.contains("wide") ? "1" : "0"); } catch (e) {} fit(); });
+$("send").addEventListener("submit", function (e) { e.preventDefault(); var text = $("text").value.trim(), target = $("target").value; if (!text || !target) return; $("text").value = ""; post("/api/send", { target: target, text: text }); });
+try { var pref = localStorage.getItem("wide"); if (pref === "1" || (pref === null && window.innerWidth < 1500 && window.innerWidth > 760)) document.body.classList.add("wide"); } catch (e) {}
+window.addEventListener("resize", fit); document.addEventListener("visibilitychange", function () { tick(); });
+fit(); sky(); setInterval(sky, 30000); tick(); setInterval(tick, 1500);
+</script>
+</body>
+</html>
