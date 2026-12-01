@@ -9,6 +9,7 @@ Só título e link: o código fica no repositório de cada autor. Nossas própri
 | agent-run-forensics | https://github.com/alirezarezvani/claude-skills/tree/main/engineering/skills/agent-run-forensics |
 | benchmark-optimization-loop | https://github.com/affaan-m/ECC/tree/main/skills/benchmark-optimization-loop |
 | break-ai-fix-loops | https://github.com/twoicewoo/awesome-copilot |
+| console-* (11 skills: portar jogos de PS2 para PC) | https://github.com/Jakeschincariol/console-skill |
 | claudeception | https://github.com/blader/Claudeception |
 | delegation | https://github.com/phuryn/product-engineering/tree/main/agent-teams/skills/delegation |
 | diagnosing-bugs | https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs |
