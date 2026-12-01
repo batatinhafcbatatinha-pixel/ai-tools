@@ -7,7 +7,6 @@ Nossas ferramentas de IA num lugar só.
   (o "escritório") mostra tudo lendo só um SQLite, sem gastar tokens.
 - [`skills/`](skills/): skills sem repositório próprio (hoje: `diagram-generator`). Copie a pasta para `~/.claude/skills`, `~/.codex/skills`
   ou `~/.config/opencode/skills`.
-- [`INDICE.md`](INDICE.md): as skills e ferramentas de terceiros que usamos, com o link do GitHub de cada uma.
 
 ## team.py
 
@@ -24,3 +23,45 @@ python -m unittest tests.test_team
 
 `python team.py --help` lista todos os comandos e modelos. O estado fica em `team/runs/` (ignorado pelo git).
 Variáveis: `TEAM_DB`, `TEAM_EFFORT`, `TEAM_SUB_MAX`, `TEAM_SMALL_ACCOUNT`, `LAGENT_HOME`, `TEAM_NO_UI`.
+
+## Índice
+
+Skills e ferramentas de terceiros que usamos: só o título e o link, o código fica no repositório de cada autor.
+
+### Skills de terceiros (Claude Code, Codex, opencode)
+
+| Skill | Link |
+| --- | --- |
+| agent-run-forensics | https://github.com/alirezarezvani/claude-skills/tree/main/engineering/skills/agent-run-forensics |
+| benchmark-optimization-loop | https://github.com/affaan-m/ECC/tree/main/skills/benchmark-optimization-loop |
+| break-ai-fix-loops | https://github.com/twoicewoo/awesome-copilot |
+| console-* (11 skills: portar jogos de PS2 para PC) | https://github.com/Jakeschincariol/console-skill |
+| crash-out | https://github.com/Jakeschincariol/claude-illegal-codes/tree/main/crash-out |
+| claudeception | https://github.com/blader/Claudeception |
+| delegation | https://github.com/phuryn/product-engineering/tree/main/agent-teams/skills/delegation |
+| diagnosing-bugs | https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs |
+| handoff | https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff |
+| karpathy-guidelines | https://github.com/multica-ai/andrej-karpathy-skills/tree/main/skills/karpathy-guidelines |
+| memory-review | https://github.com/alirezarezvani/claude-skills/tree/main/engineering-team/self-improving-agent/skills/memory-review |
+| open-computer-use | https://github.com/iFurySt/open-computer-use |
+| pdf | https://github.com/anthropics/skills/tree/main/skills/pdf |
+| reverse-engineer-anything | https://github.com/morluto/rea |
+| skill-retro | https://github.com/alirezarezvani/claude-skills/tree/main/engineering/skill-retro |
+| skill-security-auditor | https://github.com/alirezarezvani/claude-skills/tree/main/engineering/skills/skill-security-auditor |
+| writing-for-agents | https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents |
+| Superpowers (plugin com várias skills) | https://github.com/obra/superpowers |
+
+### Ferramentas de terceiros (MCPs e utilitários)
+
+| Ferramenta | Link |
+| --- | --- |
+| REA (engenharia reversa com agentes, MCP) | https://github.com/morluto/rea |
+| Windows-MCP (controle do Windows) | https://github.com/CursorTouch/Windows-MCP |
+| Open Computer Use | https://github.com/iFurySt/open-computer-use |
+| computer-use-mcp | https://github.com/domdomegg/computer-use-mcp |
+| RTK (menos tokens nos comandos) | https://github.com/rtk-ai/rtk (nosso fork: https://github.com/batatinhafcbatatinha-pixel/rtk) |
+| context-mode (saída das ferramentas fora do contexto) | https://github.com/mksglu/context-mode (nosso fork: https://github.com/batatinhafcbatatinha-pixel/context-mode) |
+| Ghidra | https://github.com/NationalSecurityAgency/ghidra |
+| GhydraMCP (Ghidra via MCP) | https://github.com/starsong-consulting/GhydraMCP |
+| IDA Pro MCP | https://github.com/mrexodia/ida-pro-mcp |
+| PS2Recomp (usado pelas skills `console-*`) | https://github.com/ran-j/PS2Recomp |

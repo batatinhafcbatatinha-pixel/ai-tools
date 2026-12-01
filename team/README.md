@@ -20,7 +20,7 @@ python team.py ask Ada "pergunta de continuação"    # retoma um agente que ter
 python team.py stop Ada | --all        python team.py log Ada        python team.py clear
 ```
 
-Skills recomendadas (em `~/.claude/skills` e `~/.codex/skills`; links no [`INDICE.md`](../INDICE.md)): antes de escrever a tarefa de um
+Skills recomendadas (em `~/.claude/skills` e `~/.codex/skills`; links no [índice](../README.md#índice)): antes de escrever a tarefa de um
 agente use `delegation` (objetivo, armadilhas, como provar) e `writing-for-agents` (tarefa curta e com critério de
 "pronto"); ao receber o relatório, `delegation` § "When it comes back" (conferir o disco, rodar de novo os testes) e
 `agent-run-forensics` (confere o que o agente diz ter feito contra o transcript dele, Claude ou Codex: `claim_checker.py`).
