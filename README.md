@@ -3,6 +3,9 @@
 - [`team/`](team/): **team.py**, a equipe de agentes (manual completo em [`team/README.md`](team/README.md)). Um agente chefe cria agentes (Claude, Codex, opencode, Ollama,
   Gemini, Copilot), manda tarefas, recebe relatórios e deixa os do mesmo assunto conversarem. Uma página local
   (o "escritório") mostra tudo lendo só um SQLite, sem gastar tokens.
+- [**agentseat**](https://github.com/batatinhafcbatatinha-pixel/agentseat) (repositório próprio): nosso MCP de uso do
+  computador, em Rust, para Windows. A IA usa uma janela (um app, um jogo) em segundo plano enquanto você usa o resto;
+  substitui Windows-MCP, Open Computer Use e computer-use-mcp.
 - [`skills/`](skills/): skills sem repositório próprio (hoje: `diagram-generator`). Copie a pasta para `~/.claude/skills`, `~/.codex/skills`
   ou `~/.config/opencode/skills`.
 
@@ -41,7 +44,6 @@ Skills e ferramentas de terceiros que usamos: só o título e o link, o código 
 | handoff | https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff |
 | karpathy-guidelines | https://github.com/multica-ai/andrej-karpathy-skills/tree/main/skills/karpathy-guidelines |
 | memory-review | https://github.com/alirezarezvani/claude-skills/tree/main/engineering-team/self-improving-agent/skills/memory-review |
-| open-computer-use | https://github.com/iFurySt/open-computer-use |
 | pdf | https://github.com/anthropics/skills/tree/main/skills/pdf |
 | reverse-engineer-anything | https://github.com/morluto/rea |
 | skill-retro | https://github.com/alirezarezvani/claude-skills/tree/main/engineering/skill-retro |
@@ -54,9 +56,6 @@ Skills e ferramentas de terceiros que usamos: só o título e o link, o código 
 | Ferramenta | Link |
 | --- | --- |
 | REA (engenharia reversa com agentes, MCP) | https://github.com/morluto/rea |
-| Windows-MCP (controle do Windows) | https://github.com/CursorTouch/Windows-MCP |
-| Open Computer Use | https://github.com/iFurySt/open-computer-use |
-| computer-use-mcp | https://github.com/domdomegg/computer-use-mcp |
 | RTK (menos tokens nos comandos) | https://github.com/rtk-ai/rtk (nosso fork: https://github.com/batatinhafcbatatinha-pixel/rtk) |
 | context-mode (saída das ferramentas fora do contexto) | https://github.com/mksglu/context-mode (nosso fork: https://github.com/batatinhafcbatatinha-pixel/context-mode) |
 | Ghidra | https://github.com/NationalSecurityAgency/ghidra |
