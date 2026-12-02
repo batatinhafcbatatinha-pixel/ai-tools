@@ -1,7 +1,5 @@
 # ai-tools
 
-Nossas ferramentas de IA num lugar só.
-
 - [`team/`](team/): **team.py**, a equipe de agentes (manual completo em [`team/README.md`](team/README.md)). Um agente chefe cria agentes (Claude, Codex, opencode, Ollama,
   Gemini, Copilot), manda tarefas, recebe relatórios e deixa os do mesmo assunto conversarem. Uma página local
   (o "escritório") mostra tudo lendo só um SQLite, sem gastar tokens.
