@@ -7,6 +7,14 @@
   (the "office") shows everything by reading only a SQLite database, without spending tokens.
 - [**agentseat**](https://github.com/batatinhafcbatatinha-pixel/agentseat) (its own repository): our computer-use MCP, in Rust, for Windows. The AI uses one window (an app, a game) in the background while you use the rest;
   it replaces Windows-MCP, Open Computer Use and computer-use-mcp.
+- [`claude-hud/`](../claude-hud/) (manual in Portuguese): extras for the Claude Code UI: a mod with a token counter
+  (5h/week), the status of the installed AI CLIs and a button that opens **Claude Dash**, a live dashboard of your
+  sessions. No tokens spent.
+- [**claude-accounts**](https://github.com/batatinhafcbatatinha-pixel/claude-accounts) (our fork of
+  [SrDarf/claude-accounts](https://github.com/SrDarf/claude-accounts)): switch the Claude Code account without logging
+  in again (`claude --accounts`, `claude --account <account>`, `/conta`). The fork adds `claude --conta <account>`,
+  which opens another account in a separate profile without changing the account of the Claude sessions already
+  running, and shows each account's plan (Pro/Max).
 - [`skills/`](../skills/): skills without their own repository (currently: `diagram-generator`). Copy the folder to `~/.claude/skills`, `~/.codex/skills`
   or `~/.config/opencode/skills`.
 
@@ -57,6 +65,7 @@ Third-party skills and tools we use: just the title and the link, the code stays
 | Tool | Link |
 | --- | --- |
 | REA (reverse engineering with agents, MCP) | https://github.com/morluto/rea |
+| claude-accounts (switch the Claude Code account) | https://github.com/SrDarf/claude-accounts (our fork: https://github.com/batatinhafcbatatinha-pixel/claude-accounts) |
 | RTK (fewer tokens in commands) | https://github.com/rtk-ai/rtk (our fork: https://github.com/batatinhafcbatatinha-pixel/rtk) |
 | context-mode (tool output kept out of context) | https://github.com/mksglu/context-mode (our fork: https://github.com/batatinhafcbatatinha-pixel/context-mode) |
 | Ghidra | https://github.com/NationalSecurityAgency/ghidra |

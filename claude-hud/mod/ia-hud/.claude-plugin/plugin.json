@@ -1,0 +1,1 @@
+{ "name": "ia-hud", "version": "0.1.0", "description": "Painel no hover: uso do Claude (5h/semana) e status das IAs instaladas", "types": "./types/index.d.ts" }

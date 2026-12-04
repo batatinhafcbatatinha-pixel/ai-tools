@@ -8,6 +8,12 @@
 - [**agentseat**](https://github.com/batatinhafcbatatinha-pixel/agentseat) (repositório próprio): nosso MCP de uso do
   computador, em Rust, para Windows. A IA usa uma janela (um app, um jogo) em segundo plano enquanto você usa o resto;
   substitui Windows-MCP, Open Computer Use e computer-use-mcp.
+- [`claude-hud/`](claude-hud/): extras para a interface do Claude Code: um mod com contador de tokens (5h/semana),
+  status das IAs instaladas e um botão que abre o **Claude Dash**, painel em tempo real das sessões. Sem gastar tokens.
+- [**claude-accounts**](https://github.com/batatinhafcbatatinha-pixel/claude-accounts) (nosso fork de
+  [SrDarf/claude-accounts](https://github.com/SrDarf/claude-accounts)): troca a conta do Claude Code sem relogar
+  (`claude --accounts`, `claude --account <conta>`, `/conta`). O fork adiciona `claude --conta <conta>`, que abre outra
+  conta num perfil separado sem trocar a conta dos Claude que já estão rodando, e mostra o plano (Pro/Max) de cada conta.
 - [`skills/`](skills/): skills sem repositório próprio (hoje: `diagram-generator`). Copie a pasta para `~/.claude/skills`, `~/.codex/skills`
   ou `~/.config/opencode/skills`.
 
@@ -58,6 +64,7 @@ Skills e ferramentas de terceiros que usamos: só o título e o link, o código 
 | Ferramenta | Link |
 | --- | --- |
 | REA (engenharia reversa com agentes, MCP) | https://github.com/morluto/rea |
+| claude-accounts (trocar a conta do Claude Code) | https://github.com/SrDarf/claude-accounts (nosso fork: https://github.com/batatinhafcbatatinha-pixel/claude-accounts) |
 | RTK (menos tokens nos comandos) | https://github.com/rtk-ai/rtk (nosso fork: https://github.com/batatinhafcbatatinha-pixel/rtk) |
 | context-mode (saída das ferramentas fora do contexto) | https://github.com/mksglu/context-mode (nosso fork: https://github.com/batatinhafcbatatinha-pixel/context-mode) |
 | Ghidra | https://github.com/NationalSecurityAgency/ghidra |
