@@ -42,6 +42,35 @@ class Team(unittest.TestCase):
         self.assertEqual(backends.family("claude-fable-5-2"), "fable")
         self.assertEqual(backends.family("codex:gpt-6-astra"), "codex")
 
+    def test_connect_recreates_schema_for_a_new_file(self):
+        old = store.DB
+        store.DB = os.path.join(tempfile.mkdtemp(), "fresh.db")
+        try:
+            store.connect().close()
+            conn = store.connect()  # second connect skips the schema work
+            self.assertEqual(store.agents(conn), [])
+            conn.close()
+            os.remove(store.DB)
+            conn = store.connect()  # file gone: the schema is created again
+            self.assertEqual(store.agents(conn), [])
+            conn.close()
+        finally:
+            store.DB = old
+
+    def test_state_writes_ui_seen_at_most_every_few_seconds(self):
+        from team import server
+        conn = store.connect()
+        seen = lambda: conn.execute("SELECT value FROM meta WHERE key='ui_seen'").fetchone()
+        server._seen[0] = 0.0
+        server.state()
+        first = seen()[0]
+        server.state()
+        self.assertEqual(seen()[0], first)
+        server._seen[0] = 0.0
+        server.state()
+        self.assertNotEqual(seen()[0], first)
+        conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,12 +24,20 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
 
+_ready = set()  # database files this process already created/migrated: the schema work runs once per process
+
+
 def connect():
+    if DB in _ready and os.path.isfile(DB):
+        conn = sqlite3.connect(DB, timeout=30, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout=60000")
+        return conn
     os.makedirs(os.path.dirname(DB), exist_ok=True)
     conn = sqlite3.connect(DB, timeout=30, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout=60000")
-    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA journal_mode=WAL")  # persistent in the file: later connections are already in WAL mode
     conn.executescript(SCHEMA)
     have = {row[1] for row in conn.execute("PRAGMA table_info(agents)")}
     for column, kind in (("back", "REAL"), ("why", "TEXT"), ("lead", "TEXT"), ("may_spawn", "INTEGER DEFAULT 0")):
@@ -38,6 +46,7 @@ def connect():
                 conn.execute(f"ALTER TABLE agents ADD COLUMN {column} {kind}")
             except sqlite3.OperationalError:
                 pass  # another process added it first
+    _ready.add(DB)
     return conn
 
 

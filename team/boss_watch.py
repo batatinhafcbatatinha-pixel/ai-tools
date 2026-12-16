@@ -23,7 +23,9 @@ BUSY = ("app.exe", "kyty_emulator.exe", "ngfx.exe", "ngfx-capture.exe", "ngfx-re
 STALE_AFTER = 300  # seconds a lock may exist with none of BUSY running (a configure step or a submodule fetch is quiet)
 
 
-def rows(query, *args):
+def rows(query, *args, conn=None):
+    if conn is not None:
+        return conn.execute(query, args).fetchall()
     conn = sqlite3.connect(DB, timeout=10)
     conn.row_factory = sqlite3.Row
     try:
@@ -51,17 +53,19 @@ last = rows("SELECT COALESCE(MAX(id), 0) AS top FROM messages")[0]["top"]
 states = {row["name"]: row["status"] for row in rows("SELECT name, status FROM agents")}
 idle_since = {}
 while True:
+    conn = None
     try:
-        for row in rows("SELECT id, sender, kind, text FROM messages WHERE id > ? AND target = 'boss' ORDER BY id", last):
+        conn = team_store.connect()  # one connection per round (was five: each open/close costs more than the queries)
+        for row in rows("SELECT id, sender, kind, text FROM messages WHERE id > ? AND target = 'boss' ORDER BY id", last, conn=conn):
             say(f"{'REPORT' if row['kind'] == 'report' else 'MESSAGE'} from {row['sender']}: {row['text']}")
         # an agent talking on a topic, or to a colleague who is no longer running, is waiting for an answer nobody gives
-        for row in rows("SELECT id, sender, target, text FROM messages WHERE id > ? AND sender != 'boss' AND target != 'boss' AND kind != 'task' ORDER BY id", last):
+        for row in rows("SELECT id, sender, target, text FROM messages WHERE id > ? AND sender != 'boss' AND target != 'boss' AND kind != 'task' ORDER BY id", last, conn=conn):
             if row["target"].startswith("#"):
                 say(f"TOPIC {row['target']} from {row['sender']}: {row['text']}")
             elif states.get(row["target"]) not in ("working", "queued"):
                 say(f"UNHEARD {row['sender']} wrote to {row['target']} who is {states.get(row['target'])}: {row['text']}")
-        last = max(last, rows("SELECT COALESCE(MAX(id), 0) AS top FROM messages")[0]["top"])
-        for row in rows("SELECT name, model, status FROM agents"):
+        last = max(last, rows("SELECT COALESCE(MAX(id), 0) AS top FROM messages", conn=conn)[0]["top"])
+        for row in rows("SELECT name, model, status FROM agents", conn=conn):
             before = states.get(row["name"])
             if before != row["status"]:
                 states[row["name"]] = row["status"]
@@ -71,12 +75,13 @@ while True:
         if account != getattr(accounts, "seen", account):
             say(f"ACCOUNT Claude account is now {account}")
         accounts.seen = account
-        stopped = accounts.enforce(team_store.connect())
+        stopped = accounts.enforce(conn)
         if stopped:
             say(f"ACCOUNT {accounts.SMALL} active: stopped " + ", ".join(f"{n} ({m})" for n, m in stopped)
                 + " (only one opus may run on it)")
+        idle = None  # tasklist takes ~0.5 s: run it at most once per round, however many locks there are
         for lock in LOCKS:
-            if os.path.isdir(lock) and not busy():
+            if os.path.isdir(lock) and (idle if idle is not None else (idle := not busy())):
                 idle_since.setdefault(lock, time.time())
                 if time.time() - idle_since[lock] > STALE_AFTER:
                     try:  # the run that took it was killed (its agent's turn ended): nobody will ever release it
@@ -89,4 +94,7 @@ while True:
                 idle_since.pop(lock, None)
     except (sqlite3.Error, OSError) as error:
         print(f"watch error: {error!r}", file=sys.stderr, flush=True)
+    finally:
+        if conn is not None:
+            conn.close()
     time.sleep(5)

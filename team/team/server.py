@@ -53,11 +53,17 @@ def helpers():
     return rows
 
 
+SEEN_EVERY = 10  # seconds between 'ui_seen' writes; office.SEEN_AFTER only needs it within 15 minutes
+_seen = [0.0]  # when this process last wrote it (0 = never, so a restarted server writes on its first request)
+
+
 def state():
     conn = store.connect()
     try:
         store.reap(conn)
-        conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('ui_seen', ?)", (str(time.time()),))
+        if time.time() - _seen[0] >= SEEN_EVERY:  # the page polls every 1.5 s: don't commit (fsync) on each poll
+            conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('ui_seen', ?)", (str(time.time()),))
+            _seen[0] = time.time()
         now = time.time()
         rows = [row for row in store.agents(conn) if not gone_home(row, now)]
         for row in rows:
