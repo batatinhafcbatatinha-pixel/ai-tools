@@ -14,6 +14,7 @@
   [SrDarf/claude-accounts](https://github.com/SrDarf/claude-accounts)): troca a conta do Claude Code sem relogar
   (`claude --accounts`, `claude --account <conta>`, `/conta`). O fork adiciona `claude --conta <conta>`, que abre outra
   conta num perfil separado sem trocar a conta dos Claude que já estão rodando, e mostra o plano (Pro/Max) de cada conta.
+- [**ReMynd**](https://remyndai.com) - Aplicativo desktop para macOS que dá ao seu computador memória fotográfica local para você e seus agentes de IA. Captura janelas em foco e faz transcrição local de áudio no seu Mac, salvo no seu computador por padrão.
 - [`skills/`](skills/): skills sem repositório próprio (hoje: `diagram-generator`). Copie a pasta para `~/.claude/skills`, `~/.codex/skills`
   ou `~/.config/opencode/skills`.
 
